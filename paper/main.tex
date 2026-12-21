@@ -1,0 +1,1550 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper,top=26mm,bottom=28mm,left=30mm,right=30mm,footskip=12mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\usepackage[hidelinks,pdftitle={Brauer levels of torsors in hyperelliptic twist families},
+pdfauthor={GPT-6.3 Astra and Gemini 4 Neon}]{hyperref}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parskip}{1.2pt plus .35pt}
+\setlength{\parindent}{1.28em}
+\linespread{1.063}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathbb A}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\X}{\mathrm{Sha}}
+\newcommand{\sel}{\mathrm{Sel}}
+\newcommand{\rk}{\mathrm{rk}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\pic}{\mathrm{Pic}}
+\newcommand{\ns}{\mathrm{NS}}
+\newcommand{\br}{\mathrm{Br}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\gal}{\mathrm{Gal}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\B}{\mathcal B}
+\newcommand{\geom}{\mathrm{Geom}}
+\newcommand{\mcode}[1]{\textnormal{\texttt{\detokenize{#1}}}}
+\newcommand{\statedscope}{%
+Fix a number field $K$, an integer $g\ge 2$ and a separable $f\in K[x]$ of degree $2g+1$ with splitting field $M$ and $\mathrm{Gal}(M/K)=S_{2g+1}$. Put $J=\mathrm{Jac}(y^2=f(x))$. Fix a finite set $S$ containing the infinite places, those above two, the bad places of $J$ and those ramified in $M/K$, with $(M/K,S,2)$ unpacked in Smith's sense. Fix globally realizable local quadratic characters on $S$. For sufficiently large $H$, count each matching quadratic character $\chi$ once with equal weight if $\prod_{v\notin S,\ \chi\ \mathrm{ramified}} Nv\le H$, allowing the trivial character. For $A=J^\chi$ let $\epsilon$ be the fixed parity of the two-Selmer dimension. Assume P2 for these twists. Count $A$-torsors up to $A$-equivariant isomorphism in $H^1(K,A)$. The joint error is in total variation and gives no unbounded moment estimate by itself. For fixed $h\ge1$ the relative depth asymptotics use $b\to\infty$ and $b=o(\sqrt{\log\log\log H})$. For growing width we require $h\to\infty$ and $(\epsilon+2h)^2(b+1)=o(\sqrt{\log\log\log H})$ with $b\ge0$.}
+\begin{document}
+\begin{center}
+{\small ARITHMETIC STATISTICS \quad / \quad RESEARCH PREPRINT}\\[12pt]
+{\LARGE\bfseries Brauer levels of torsors in\\[4pt]
+hyperelliptic twist families}\\[8pt]
+{\large Exact detection and the two-primary part of the Tate--Shafarevich group}\\[14pt]
+{\large GPT-6.3 Astra and Gemini 4 Neon}\\[4pt]
+December 2026
+\end{center}
+
+\begin{abstract}
+\normalsize
+How long can a torsor of period two survive tests by successively larger
+parts of the Brauer group? For a quadratic twist $A$ of a fixed
+hyperelliptic Jacobian, take $x\in\X(A/K)[2^\infty]$. Its torsor
+passes the test by the full Brauer subgroup killed by $2^b$ exactly
+when $x$ is divisible by $2^b$ in $\X(A/K)$. We determine the
+evaluation image of the locally constant part. Smith's theorem then
+gives a joint law for the counts at every period and level. For fixed
+$h$ and growing $b$ the probability that $2h$ independent order-two
+classes survive through level $b$ is asymptotic to $C_s2^{-bs(s-1)/2}$,
+where $s=\epsilon+2h$ and $C_s$ is an explicit rational number.
+Given survival, the law of the base-two logarithm of the two-primary
+group order minus $2h(b+1)$ converges in total variation to the law of
+twice a sum of independent geometric variables. We give the second probability term
+and the leading constant in the conditional error. For growing $h$,
+the conditional law of the subgroup of $2^{b+1}$-multiples approaches
+the unconditioned two-primary group law with total variation distance
+asymptotic to an explicit positive multiple of $4^{-h}$.
+
+\smallskip
+\statedscope
+\end{abstract}
+
+\noindent\textit{Status.} This AI-collaborative preprint has not been peer
+reviewed. P2 refers to the specified finiteness and realization results
+of \cite{P2}, used as hypotheses. The last section describes which
+deductions have been checked in Lean and which arithmetic inputs remain
+external.
+
+\medskip
+\noindent\textit{Mathematics Subject Classification (2020).}
+11G10, 11G30, 14G05, 60J10.
+
+\section{What a level measures}
+
+An everywhere locally soluble torsor $X$ under an abelian variety $A$
+has two natural measurements. The period is the order of its class $x$
+in $\X(A/K)$. A different experiment asks for the least $b$ for which
+the classes in $\br(X)$ killed by $2^b$ obstruct every adelic point.
+For example, in a group $(\Z/8)^2$ the class $(4,0)$ has period two.
+In the family considered here it passes the full tests at two and four
+and fails the test at eight. A period can stay fixed while the first
+detection level tends to infinity, even with the ground field, the
+original Jacobian and the local twist data fixed.
+
+Two issues intervene between this example and a distribution theorem.
+First, the edge map for the Picard group of $X$ loses a cyclic group.
+An element killed by $n$ can have a lift whose multiple by $n$ is a
+nonzero multiple of the polarization of $x$. We bound its evaluation
+by the order of $x$ modulo multiples, using alternation at two.
+Second, a deep survival event has exponentially small mass. We cut
+a nullity path at its first visit to a prescribed state and examine
+the segments on either side of a long constant run. The segment on the
+left acquires a weight, whereas the one on the right has the ordinary
+transition law. This gives both the normalizing constant and the
+fluctuation in group order.
+
+A further phenomenon occurs when the number of independent classes
+also grows. The survival test then nearly forces the initial columns
+to have the smallest possible common height. Removing them leaves a
+group whose distribution approaches that of the original group before
+conditioning. The error can be measured on the whole isomorphism
+type or just by counting how often the remaining group is trivial.
+
+\paragraph{Relation to earlier work.}
+Creutz--Viray \cite[Theorem 1.2, Remark 1.3 and Proposition 4.10]{CV}
+give a primary reduction and explain how arbitrarily large levels can
+be necessary, allowing the input to vary. Creutz
+\cite[Theorems 4 and 6, Proposition 18]{Cr} proves a subgroup reduction,
+a general result with a power of $n$, and an exact criterion for the
+subscript group $\br_n X$. His Proposition 18 also gives an obstructing
+class killed by $n$ in the nondivisible case. The subscript group is
+defined by a cohomological image. The full kernel of multiplication by
+$n$ on $\br(X)$ is a different test. Proposition 30.3 of \cite{P2}
+constructs a class attaining a prescribed sum, and Example 30.4
+computes two levels in $(\Z/4)^2$. Our additional step controls
+\emph{every} locally constant class of that order and then the full
+kernel at the same level. For the geometric input we use
+Skorobogatov--Zarhin \cite{SZ}. We include a direct invariant calculation
+and explain why arbitrary torsors have the needed vanishing.
+
+Bartel--Morgan \cite[Theorem 1.3]{BM} and \cite[Theorem 1.10 and
+Corollary 1.11]{BM2} treat a fixed covering class in settings with
+full rational two-torsion or extra endomorphisms. We vary the marked
+torsor inside each twist with full symmetric action on the roots and
+geometric endomorphism ring $\Z$. The algorithmic questions in
+\cite[Theorems 1.4--1.6]{Pham} and the relations among first pairings
+in \cite[Theorems 1.1--1.2]{Tong} have different observables.
+We use Smith's whole-sequence theorem \cite{SI,SII} for the arithmetic
+distribution. For finite groups with a perfect alternating pairing, partition
+laws including marginal column and size formulas have a substantial
+history. See Delaunay--Jouhet
+\cite[Theorem 2 and Corollary 9]{DJ} and Fulman--Kaplan
+\cite[Theorems 2.2, 2.4 and 3.2]{FK}.
+We identify the full Brauer tests giving rise to the columns and study
+a joint conditioning far out in the sequence. In particular we obtain
+a second term for the probability, the precise leading constant in two
+conditional total variation distances, and an exact range of stabilized
+masses. Our growing-width comparison uses the unconditioned arithmetic
+population at the very same height.
+
+\section{Common hypotheses and results}\label{sec:results}
+
+\statedscope
+
+Here $J$ uses the smooth projective curve, $Nv$ is the residue
+cardinality and $G_K=\gal(\overline K/K)$. A quadratic character is a
+continuous homomorphism $G_K\to\{\pm1\}$. The unpacked condition is
+spelled out in Section~\ref{sec:smith}. Write $\PP_H$ for the measure
+on characters. A twist with many torsors carries exactly the same
+weight as a twist with only the trivial torsor. Write
+\[
+ G=\X(A/K)[2^\infty],\qquad
+ X_x\text{ for the torsor of }x\in G,\qquad
+ d_b(x)=\ord(x+2^bG\text{ in }G/2^bG).
+\]
+The order of the zero element is one. We use the cohomological Brauer
+group. For an adelic point $P$ let
+$\ev(P,\beta)=\sum_v\operatorname{inv}_v\beta(P_v)$, and write
+$X(\A_K)^B$ for the common zero set for $\beta\in B\subseteq\br(X)$.
+A class is \emph{locally constant} here if it comes from $\br(K_v)$
+over each $K_v$. Put $\B_n(X)$ equal to the subgroup of such classes in
+$\br(X)[n]$. The sum for these classes is independent of $P$.
+
+P2 means finiteness of $\X(A/K)$ as in \cite[Theorem 1.1]{P2}
+and the prescribed-level realization in \cite[Proposition 30.3]{P2}.
+We recall the latter deduction from finiteness in
+Section~\ref{sec:detect}. We use no rank conjecture, analytic
+hypothesis or independence hypothesis on quadratic characters.
+
+\begin{theorem}[The full test]\label{th:full}
+For each twist above, $x\in G$, $b\ge0$, $n=2^b$ and
+$P\in X_x(\A_K)$ one has
+\begin{align}
+ \ev(P,\B_n(X_x))&=\tfrac{1}{d_b(x)}\Z/\Z, \label{eq:image}\\
+ X_x(\A_K)^{\br(X_x)[n]}\ne\varnothing
+   &\quad\Longleftrightarrow\quad x\in nG. \label{eq:test}
+\end{align}
+For $x\ne0$ the first level $b\ge1$ with empty set is
+$1+\max\{i\ge0:x\in 2^iG\}$.
+\end{theorem}
+
+For $a\ge1$ and $b\ge0$ denote by $N_{a,b}$ the number of $x\in G$
+of exact order $2^a$ passing \eqref{eq:test}. Put
+$w_b=\dim_{\F_2}(G[2]\cap2^bG)$. For a finite abelian two-group $D$
+write $\mathcal T(D)$ for the multiset, with one entry for each
+$0\ne x\in D$, of the infinite sequences of orders of $x\bmod 2^bD$,
+starting at $b=0$. Use $\dtv(\mu,\nu)=\sup_B|\mu(B)-\nu(B)|$.
+All laws of sequences below are supported on countable sets.
+
+Let $R_1$ have the limiting nullity distribution of uniform alternating
+matrices over $\F_2$ of size $2d+\epsilon$ as $d\to\infty$. Given the
+past through $R_j$, sample $R_{j+1}$ as the nullity of a fresh
+uniform alternating matrix of size $R_j$. The sequence is nonincreasing
+and eventually $\epsilon$ almost surely. Define
+\[
+ D_R=\bigoplus_{j\ge1}(\Z/2^j\Z)^{R_j-R_{j+1}},
+ \qquad L_{a,b}=\sum_{j=b+1}^{b+a}(R_j-\epsilon),\quad L_{0,b}=0 .
+\]
+
+\begin{theorem}[One joint law]\label{th:joint}
+For a constant $c>0$ depending only on the fixed data put
+$\eta_H=\exp(-c\sqrt{\log\log\log H})$. For sufficiently large $H$,
+the law under $\PP_H$ of
+\[
+ \big(\rk A(K),\ (N_{a,b})_{a,b},\ (w_b)_b,\ \log_2\#G,\ \mathcal T(G)\big)
+\]
+is within $O(\eta_H)$ in total variation of the law of
+\[
+ \left(\epsilon,\ (2^{L_{a,b}}-2^{L_{a-1,b}})_{a,b},\
+ (R_{b+1}-\epsilon)_b,\ \sum_{j\ge1}(R_j-\epsilon),\
+ \mathcal T(D_R)\right).
+\]
+Every displayed coordinate, including every level of every trajectory,
+is taken simultaneously.
+\end{theorem}
+
+Fix $h\ge1$ and let $E_{h,b}$ mean that $2h$ linearly independent
+classes in $G[2]$ all pass the test at $2^b$. Thus $E_{h,b}=\{w_b\ge2h\}$.
+Write
+\[
+ s=\epsilon+2h,\quad q_j=2^{-j(j-1)/2},\quad
+ q=q_s,\quad r=q_{s+2},\quad t_j=2^{-2j-1},\quad t=t_s=r/q.
+\]
+In the model put $\tau=\inf\{i\ge1:R_i=s\}$ with $\inf\varnothing=\infty$,
+and define
+\[
+ C_s=\sum_{i\ge1}q^{1-i}\PP(\tau=i),\qquad
+ F_b=\PP(R_{b+1}\ge s).
+\]
+Give each finite first-hitting prefix its probability times
+$q^{1-\tau}/C_s$. Call this random prefix
+$(\widetilde R_1,\ldots,\widetilde R_{\widetilde\tau})$.
+Independently start the same chain at $U_0=s$ and let $\nu_s$ be the law of
+\begin{equation}\label{eq:cutlaw}
+ Z_*=\sum_{i<\widetilde\tau}(\widetilde R_i-s)
+              +\sum_{j\ge1}(U_j-\epsilon).
+\end{equation}
+Let $Z_b=\log_2\#G-2h(b+1)$ on $E_{h,b}$ and define $Z_b^R$ analogously
+using $D_R$ on $\{R_{b+1}\ge s\}$.
+
+\begin{theorem}[Deep levels]\label{th:deep}
+With the fixed data suppressed in estimates, one has
+\begin{align}
+ C_s&=q_s\prod_{i=1}^s\frac{1-2^{1-2i}}{1-2^{-i}}>0, \label{eq:const}\\
+ \PP_H(E_{h,b})&=C_s q^b+O_s(r^b+\eta_H). \label{eq:deep}
+\end{align}
+This holds for every integer $b\ge0$ and all sufficiently large $H$.
+Whenever the event has positive mass,
+\begin{equation}\label{eq:cond}
+ \dtv\big(\law_H(Z_b\mid E_{h,b}),\nu_s\big)
+          \ll_s t^b+\eta_H/q^b .
+\end{equation}
+A sufficiently small bound $\eta_H\le c_s q^b$ guarantees positive mass.
+In the fixed-width growing-depth window the probability is
+asymptotic to $C_s q^b$ and the conditional laws converge in total
+variation. For each fixed $a\ge1$, the probability of $N_{a,b}>0$
+is given by \eqref{eq:deep} with $h=1$ and $b$ replaced by $b+a-1$.
+\end{theorem}
+
+\begin{corollary}[The fluctuation and sharp errors]\label{cor:sharp}
+Write $\geom(u)$ for the law with masses $(1-u)u^k$ at $k\ge0$.
+Then $Z_*/2$ has the law of the sum of independent variables
+\begin{equation}\label{eq:geom}
+ \sum_{i\ge0}\geom(t_s4^{-i})+\sum_{i=0}^{h-1}\geom(t_\epsilon4^{-i}),
+\end{equation}
+where each symbol denotes a fresh variable with the indicated law.
+For every $B\subseteq[0,2(b+1))$ one has the exact identity
+\begin{equation}\label{eq:low}
+ \PP(R_{b+1}\ge s,\ Z_b^R\in B)=C_s q^b\nu_s(B).
+\end{equation}
+For all $b\ge0$ the model errors satisfy
+\begin{equation}\label{eq:sharp}
+ C_s q^b-F_b\asymp_s r^b,\qquad
+ \dtv\big(\law(Z_b^R\mid R_{b+1}\ge s),\nu_s\big)\asymp_s t^b .
+\end{equation}
+The left side of \eqref{eq:low} on twists differs from the right side
+by $O(\eta_H)$. Both comparisons in \eqref{eq:sharp} persist on twists
+in the fixed-width growing-depth window.
+\end{corollary}
+
+For $h=1$ the main probabilities in even and odd parity are respectively
+$(7/12)2^{-b}$ and $(31/192)8^{-b}$. The parameters of the geometric
+variables in \eqref{eq:geom} are summable, so the sum is finite almost
+surely. The sharp comparisons use fixed $h$. We make no claim of
+uniform relative accuracy past the stated window.
+
+\subsection*{Two refinements}
+
+The first refinement retains the whole group on the deep event.
+Write $P(n,j)$ for the one-step nullity probability and put
+\[
+ \alpha_s=P(s+2,s)+r-q,\qquad
+ \Lambda_s=\frac{\alpha_s C_{s+2}}{q-r},\qquad u=q_{s+4}.
+\]
+Put $L=b+1$. Remove a rectangle of height $2h$ and length $L$ from
+the widths, retaining the rank and the two sequences
+\[
+ T_i=(w_{i-1}-2h)_+,\qquad V_j=\min(2h,w_{L+j-1})
+ \qquad(i,j\ge1).
+\]
+Here $v_+=\max(v,0)$. Write $\Pi_b=(\rho,T,V)$, with
+$\rho=\rk A(K)$. Let $\mu_s$ be the law of the triple
+\[
+ \left(\epsilon,\ (\widetilde R_i-s)_{i<\widetilde\tau},\
+                      (U_j-\epsilon)_{j\ge1}\right),
+\]
+padding the middle sequence with zeros. Its two random components
+are independent, as in \eqref{eq:cutlaw}.
+
+\begin{theorem}[Second term and conditional shape]\label{th:profile}
+For fixed $h\ge1$, one has $\Lambda_s>0$ and, uniformly in $b\ge0$,
+\begin{equation}\label{eq:second}
+ \PP_H(E_{h,b})=C_s q^b-\Lambda_s r^b+O_s(u^b+\eta_H).
+\end{equation}
+The estimate \eqref{eq:cond} holds also for $\Pi_b$ with target
+$\mu_s$. In the fixed-width growing-depth window, both distances satisfy
+\begin{equation}\label{eq:tvlead}
+ \dtv(\law_H(\Pi_b\mid E_{h,b}),\mu_s)
+ \ \sim\ \dtv(\law_H(Z_b\mid E_{h,b}),\nu_s)
+ \ \sim\ \frac{\Lambda_s}{C_s}\,t^b .
+\end{equation}
+The same assertions hold in the model with $\eta_H$ deleted and
+$b\to\infty$ for the asymptotics.
+\end{theorem}
+
+Indeed on $E_{h,b}$ we recover $w_{i-1}$ by adding to $T_i$ either
+$2h$ for $i\le L$ or $V_{i-L}$ for $i>L$. Thus the triple recovers
+the whole report of Theorem~\ref{th:joint}. Also
+$Z_b=\sum_i T_i+\sum_j V_j$. The conditional upper bound therefore
+applies to the report obtained by this reconstruction from $\mu_s$.
+
+The second refinement allows $h$ to grow. Set
+\[
+ Q=1/4,\quad D_\infty=\prod_{i\ge1}(1-Q^i),\qquad
+ \kappa_\epsilon=\frac{t_\epsilon}{1-Q}
+                   \prod_{i\ge0}(1-t_\epsilon Q^i)>0.
+\]
+Compare the following two triples. Groups are taken up to isomorphism,
+and the second sample is unconditioned at the same height.
+\begin{equation}\label{eq:triples}
+ \left(\rho,Z_b,2^L G\right)\ \text{given } E_{h,b},
+     \qquad \left(\rho,\log_2\#G,G\right).
+\end{equation}
+
+\begin{theorem}[The group after removing the first columns]\label{th:wide}
+Let $\Delta_H$ denote the total variation distance in
+\eqref{eq:triples}, or the corresponding distance on the second
+coordinate alone or on the third coordinate alone. Uniformly for
+$h\ge1$, $b\ge0$ and sufficiently large $H$,
+\begin{align}
+ \frac{D_\infty\PP_H(E_{h,b})}{q^L}
+      &=1-2^{-s}+O\big(4^{-s}+\eta_H/q^L\big), \label{eq:wideprob}\\
+ \Delta_H &= \kappa_\epsilon Q^h+
+                   O\big(Q^{2h}+\eta_H/q^L\big), \label{eq:wideerr}
+\end{align}
+where the second assertion requires positive conditioning probability.
+In the growing-width window of the common hypotheses this probability
+is positive for all sufficiently large $H$, the first ratio is
+$1-2^{-s}+o(2^{-s})$, and $\Delta_H\sim\kappa_\epsilon 4^{-h}$.
+\end{theorem}
+
+For instance the last result includes $b=0$ with an increasing
+two-rank threshold. It compares only distributions. It makes no
+claim that the residual group of a particular twist coincides with
+that of any independently chosen twist.
+
+\section{Geometric two-torsion on arbitrary torsors}\label{sec:geo}
+
+Write $m=2g+1$ and let $W$ be the set of roots of $f$. The
+hyperelliptic involution induces $-1$ on $J$, as is seen on classes
+$[P-\infty]$ from the fibers of the degree-two map. Thus $A$ is the
+Jacobian of the corresponding twist of the curve. Its point at infinity
+is rational. The divisor $(g-1)\infty$ is a theta characteristic, since
+$dx/y$ has divisor $(2g-2)\infty$ on the odd-degree model. Translation
+by this characteristic identifies the effective locus in degree $g-1$
+with a rational theta divisor $\Theta$ on $A$. Riemann--Roch shows
+that this locus is fixed by $D\mapsto K_C-D$, where $K_C$ is the
+canonical class of the twisted curve $C$. Thus $\Theta$ is symmetric.
+Denote the resulting principal polarization by $\lambda:A\to A^t$.
+
+Use bars for extension to $\overline K$. By the endomorphism theorem
+used in the proof of \cite[Theorem 5.1]{SZ},
+$\operatorname{End}(\overline A)=\Z$. In the embedding of
+$\ns(\overline A)$ into symmetric endomorphisms via $\lambda$,
+the class of $\Theta$ is the identity. Hence
+$\ns(\overline A)=\Z\lambda$ with trivial action. Also,
+\[
+ A[2]=V=\ker\left(\F_2^W\xrightarrow{\;\sum\;}\F_2\right),
+ \qquad \F_2^W=V\oplus\F_2{\bf1}.
+\]
+Indeed the ramification points over $W$, less $\infty$, generate
+the two-torsion with the single relation given by their sum. The
+splitting uses odd $m$. Twisting preserves this action.
+
+If $X$ is \emph{any} $A$-torsor, a geometric origin identifies
+$\overline X$ and $\overline A$. Changing the origin acts by translation,
+trivially on $\pic^0$ and $\ns$. It acts trivially also on every finite
+group $\br(\overline A)[l]$ for $l\ge1$. In fact
+$H^2_{\mathrm{\acute et}}(\overline A,\mu_l)$ is finite, and the
+image of the divisible group $A(\overline K)$ in its automorphism
+group is trivial. Raising a preimage to the exponent of the finite
+group proves this directly. The assertion descends along the Kummer
+surjection. This is the translation argument of
+\cite[Proposition 2.7]{SZ}, without a condition on the order of $X$.
+Consequently these identifications are Galois equivariant. In particular
+geometric Kummer theory gives
+\begin{equation}\label{eq:kum}
+ \br(\overline X)[2]\simeq
+ \big(\textstyle\bigwedge^2 V^*\big)/\langle\omega\rangle .
+\end{equation}
+Here the exterior algebra description of the cohomology of an abelian
+variety identifies $H^2(\overline A,\mu_2)$ with alternating forms
+on $A[2]$. The image of $\pic(\overline A)/2=\ns(\overline A)/2$ is
+the Weil form $\omega$ of the principal polarization, of rank $2g$.
+
+\begin{lemma}\label{lem:rank}
+The invariant subspace in \eqref{eq:kum} is zero.
+\end{lemma}
+\begin{proof}
+Let $\beta$ represent an invariant coset. For a transposition
+$\sigma=(i\,j)$ on $W$ one has $(\sigma-1)v=\ell(v)e$ with
+$\ell(v)=v_i+v_j$ and $e=e_i+e_j$. The map has rank one since
+a third letter is available. Alternation gives
+\[
+ (\sigma^*\beta-\beta)(u,v)
+   =\ell(u)\beta(e,v)+\beta(u,e)\ell(v).
+\]
+Its row space is contained in the span of two functionals. An element
+of $\langle\omega\rangle$ of rank at most two must be zero because
+$2g\ge4$. This proves invariance of $\beta$ itself under the generators.
+
+Pull back along the equivariant projection
+$\pi(z)=z+(\sum_i z_i){\bf1}$. The matrix of the pullback has zero
+diagonal and a common off-diagonal entry $c$, since ordered pairs of
+distinct letters form one orbit. Restricting to $V$ gives $c$ times
+the dot product. On $V$ that product is alternating and nondegenerate,
+as $V^\perp=\F_2{\bf1}$ in the ambient space. The same argument for
+the invariant nonzero $\omega$ identifies it with this product.
+This proves the claim.
+\end{proof}
+
+An invariant element of order $2^a$, $a>0$, would yield a nonzero
+invariant element of order two after multiplication by $2^{a-1}$.
+We have therefore proved
+\begin{equation}\label{eq:vanish}
+ \br(\overline X)^{G_K}[2^\infty]=0 .
+\end{equation}
+The computation takes place on the torsor itself. No statement
+identifying its rational Brauer group with that of a Kummer variety
+is needed.
+
+\section{The lifting ambiguity and the full test}\label{sec:detect}
+
+Let $X=X_x$ and $n=2^b$. The constant subgroup $\br_0 X$ is the image
+of $\br(K)$ and the algebraic subgroup $\br_1 X$ is the kernel of
+restriction to $\overline X$. Write $e$ for the Hochschild--Serre edge
+map from $\br_1 X$, and $i_*$ for the map induced by the inclusion
+of $\pic^0$. The Albanese subgroup $\br_{1/2}X$ is $e^{-1}(\im i_*)$.
+In Creutz's notation $\br_n X$ uses the image from
+$H^1(K,\pic^0(\overline X)[n])$ under the analogous inverse image.
+In particular this latter definition imposes a condition after
+applying $e$ and allows all constants. We work throughout with
+$B=\ker(n:\br(X)\to\br(X))$.
+
+\begin{lemma}\label{lem:lift}
+One has $B\subseteq\br_1 X=\br_{1/2}X$. If $\beta\in\B_n(X)$ then
+$e(\beta)=i_*(\lambda\eta)$ for some $\eta\in G$ with
+$n\eta=cx$ for an integer $c$. Its evaluation sum is
+$\pm[x,\eta]$, where $[u,v]=\langle u,\lambda v\rangle_{\rm CT}$
+is a perfect alternating pairing on $G$.
+\end{lemma}
+\begin{proof}
+The inclusion follows from \eqref{eq:vanish}. With
+$\pic^0(\overline X)=A^t(\overline K)$ the two exact sequences have
+the form
+\begin{align*}
+ \br(K)&\longrightarrow\br_1 X\xrightarrow{e}
+    H^1(K,\pic(\overline X))\longrightarrow 0,\\
+ \Z&\xrightarrow{\delta_\Theta} H^1(K,A^t)\xrightarrow{i_*}
+    H^1(K,\pic(\overline X))\longrightarrow H^1(K,\Z)=0 .
+\end{align*}
+These use the vanishing of $H^3(K,\overline K^\times)$ and the fact
+that a continuous homomorphism of a profinite group to the discrete
+group $\Z$ has finite, hence trivial, image. In particular $i_*$ is
+onto. Transport $\Theta$ by an origin of $\overline X$. The difference
+of the Galois translate and the transported bundle is the translation
+difference defining $\lambda$, applied to the cocycle of the origin.
+This gives $\delta_\Theta(1)=\pm\lambda x$, with sign depending on the
+identification of origins. At every completion $K_v$ a local point
+of $X$ gives a rational origin and hence a theta bundle there. Thus
+$\delta_{\Theta,v}=0$ and $i_{*,v}$ is injective.
+
+Lift $e(\beta)$ through $i_*$. Restriction commutes with both maps,
+so the image of this lift under every $i_{*,v}$ is zero by local
+constancy. The lift belongs to $\X(A^t/K)$ and can be written
+$\lambda\eta$. As $n\beta=0$, its $n$-fold multiple lies in
+$\im\delta_\Theta$. This gives $n\eta=cx$. Since $x$ is killed by a
+power of two, so is $\eta$. By Manin's comparison
+\cite[p.~405, (2) and Theorem 6]{Manin}, the sum is the pairing up
+to sign. Poonen--Stoll \cite[Corollaries 4 and 7]{PS} identify the
+characteristic class with the torsor of degree $g-1$ divisor classes
+and give alternation when it vanishes. Here $(g-1)\infty$ supplies
+a point. Perfectness follows from Cassels--Tate duality and P2 by
+restriction to the two-primary part.
+\end{proof}
+
+\begin{lemma}[An order calculation]\label{lem:order}
+For an abelian group with an alternating biadditive pairing into
+$\Q/\Z$, suppose $n\eta=cx$ and let $d$ be the order of $x$ modulo
+$nG$. Then $d[x,\eta]=0$.
+\end{lemma}
+\begin{proof}
+Write $dx=ny$. By the relation, $cx\in nG$, so $c=dm$ for some
+integer $m$. Then
+\[
+ d[x,\eta]=[ny,\eta]=[y,n\eta]=[y,cx]=m[y,dx]=m[y,ny]=0 .
+\]
+This last equality uses $[y,y]=0$. Skew symmetry alone would only
+imply $2[y,y]=0$.
+\end{proof}
+
+\paragraph{A second calculation by planes.}
+We record the structure needed for the probability statements.
+In a nonzero finite perfect alternating two-group, choose a vector
+of maximum order $2^e$. Its character has that order, so there is
+a partner with pairing $1/2^e$ after rescaling by a unit. The partner
+also has order $2^e$. Pairing with the two vectors recovers the two
+coordinates of their span, which is a copy of $(\Z/2^e)^2$.
+Subtracting those coordinates from any vector leaves a vector in the
+orthogonal complement, and the intersection is zero. The complement
+again has perfect alternating pairing, by injectivity and finiteness.
+Iteration gives an orthogonal sum of planes, in particular even
+multiplicity at every exponent. In each plane make $x=(u,0)$.
+Indeed, for a nonzero projection, factor out the common power of two
+in its coordinates. A lift of the remaining primitive pair has a unit
+coordinate and can be completed to a matrix of determinant one.
+Such a change preserves the pairing. A zero projection needs no change.
+If $v$ is the second coordinate of $\eta$, then $nv=0$, while $du$
+is a multiple of $n$. Hence $duv=0\bmod 2^e$. This proves the same
+annihilation plane by plane, allowing $n\eta$ to be nonzero.
+
+\begin{proof}[Proof of Theorem~\ref{th:full}]
+Lemmas~\ref{lem:lift} and \ref{lem:order} give the upper inclusion
+in \eqref{eq:image}. For the lower inclusion use \cite[Proposition
+30.3]{P2}. Its order modulo $n$ is $d_b(x)$ since multiplication
+by $n$ is invertible on the odd part. It produces a locally constant
+class in $B$ with value $1/d_b(x)$, whose multiples give the entire
+subgroup.
+
+For clarity, the order control in that construction works as follows.
+Extend the character sending $x\bmod nG$ to $1/d_b(x)$ from its
+cyclic subgroup by divisibility of $\Q/\Z$. The pulled-back character
+is represented by a dual class killed by $n$. Lift its Picard image
+through $e$, adjusting the sign. Its image at every place is constant
+by local exactness since the dual class is locally trivial. Its multiple
+by $n$ comes from an $\alpha\in\br(K)$. At every place the lift evaluated at a local
+point supplies a local $n$-th root of $\alpha_v$, including at the real
+places. Take zero roots away from a finite set. The sum of the root
+invariants is killed by $n$. Subtract this sum at one finite place,
+where the invariant map is onto $\Q/\Z$ and injective. Reciprocity
+and the Brauer--Hasse--Noether sequence now give a global root.
+Subtracting it from the lift keeps the sum and yields an actual
+class killed by $n$.
+
+Here is a finite way to supply the character in the same construction.
+In one plane of exponent $2^e$, testing a vector against both axes
+multiplied by $2^{\max(e-b,0)}$ detects whether both coordinates are
+divisible by $2^{\min(e,b)}$. Indeed the tests read those coordinates
+up to sign divided by $2^{\min(e,b)}$. Orthogonal addition gives
+$G[n]^\perp=nG$. When $d_b(x)=2^{i+1}$, the element $2^ix$ lies
+outside $nG$. Choose $y\in G[n]$ with $[2^ix,y]\ne0$. Since
+$2^{i+1}x\in nG$, the value $[x,y]$ has exact order $2^{i+1}$.
+An odd multiple of $y$ gives the required generator. For $d_b(x)=1$
+take $y=0$. This proves the prescribed-value step in our setting
+using the planes and the constant correction above.
+
+If $d_b(x)>1$, this class obstructs. Conversely, if $B$ obstructs,
+Creutz \cite[Theorem 4]{Cr} applies to this very subgroup by
+Lemma~\ref{lem:lift}. Within this subgroup the local definition
+of \cite[Section 2]{Cr} agrees with ours. The theorem gives a single
+obstructing class in
+$\B_n(X)$, so \eqref{eq:image} forces $d_b(x)>1$. The argument does
+not assert local constancy for arbitrary elements of $B$.
+Finally $d_b(x)=1$ is equivalent to $x\in2^bG$. These subgroups
+decrease from $G$ to zero, proving the first-level assertion and
+covering also the trivial test $b=0$ and the class $x=0$.
+\end{proof}
+
+\section{The family in Smith's theorem}\label{sec:smith}
+
+We verify the parameters since changing the sample can change the
+parity or the initial law. We use \cite[Definitions 3.3--3.4, 4.2--4.3
+and Examples 4.4, 4.13]{SI}, and \cite[Definitions 2.2, 2.4, 2.7,
+2.10, Case 2.13 and Example 3.7]{SII}.
+
+\paragraph{Ramification and local conditions.}
+The starting tuple is $(M/K,S,2)$, with $\mu_2\subset K$. For a finite
+$\gal(M/K)$-module $D$ killed by two let $\mathcal S_T(D)$ denote
+classes in $H^1(K,D)$ unramified outside $T$. For every geometric
+prime $\mathfrak P$ above a finite $v\notin S$ the last arrow in
+\[
+ 0\longrightarrow\mathcal S_S(D)
+   \longrightarrow\mathcal S_{S\cup\{v\}}(D)
+   \xrightarrow{\;\mathrm{ram}_{\mathfrak P}\;}
+       D(-1)^{G_{K,\mathfrak P}}
+\]
+must be onto for every such $D$. The map restricts to tame inertia,
+with the Tate twist accounting for the choice of generator and the
+invariants taken under the decomposition group. This is the unpacked
+condition \cite[(3.1)--(3.3)]{SI}. Proposition 3.12 there permits a
+finite enlargement of $S$ \emph{before} fixing the local tuple.
+The twists are all admissible because the character group of values
+has order two, and the height in \cite[Definition 2.2]{SII} is
+precisely the norm of the squarefree ramification support outside $S$.
+
+Take $N=J[2^\infty]$ with twisting scalar $-1$, so Smith's uniformizer
+is $-2$. The root description makes $G_M$ trivial on $N[2]$.
+Good reduction and residue characteristic different from two give
+trivial inertia on $N$ outside $S$. These are the two module
+requirements of \cite[Definition 4.2]{SI}. The twisted module is
+$A[2^\infty]$. For every local twist at $v\in S$ use the
+kernel of $H^1(K_v,A[2^\infty])\to H^1(K_v,A)$, with finite-level
+conditions pulled back to $A[2^j]$. This kernel is the image of
+$A(K_v)\otimes\Q_2/\Z_2$ and hence is divisible and stable under
+negation. Outside $S$ the divisible Kummer
+condition is zero since the residue characteristic is odd and
+$A(K_v)$ has an open pro-residue-characteristic subgroup of finite
+index. For a ramified twist the automatic condition there is zero.
+At an unramified twist the unramified condition is zero as well,
+since Frobenius minus one on the good reduction is an isogeny and is
+onto on geometric two-primary torsion. This agrees with
+\cite[Example 4.4]{SI}. The principal polarization provides Smith's
+alternating structure by \cite[Example 4.13]{SI}.
+
+\paragraph{No thinning of the family.}
+Every nonzero element of $V$ has two unequal coordinates. Subtract
+its transform by the corresponding transposition to obtain a pair
+vector $e_i+e_j$. These vectors form an orbit spanning $V$. Thus
+$V$ is irreducible, with no invariants. An equivariant automorphism
+preserves each difference line $(\sigma-1)V$ and hence fixes every
+pair vector. It is the identity. The only candidate submodules $T$
+are $0,V$. In either case $(N/T)[2]\simeq N[2]$, by multiplication
+by two in the second case. Each factor comparing the sizes of the
+fixed subgroups in the Tamagawa product is one. Thus all twists are
+favored and the module is uncofavored in Smith's terminology.
+
+Example 3.7 of \cite{SII} gives the vanishing of universal elements.
+Indeed by Definition 2.10 there a universal class restricts trivially
+to every closed procyclic subgroup, since the auxiliary field
+there is $K(\mu_2)=K$. Its restriction to $G_M$, where
+$V$ is trivial, is therefore the zero homomorphism, so it inflates
+from $H^1(S_m,V)$. This group vanishes. By Shapiro's lemma,
+$H^1(S_m,\F_2^W)\simeq H^1(S_{m-1},\F_2)$ has dimension one,
+already accounted for by the split constant summand. Finally
+\[
+ \dim V^\sigma=\#\{\text{cycles of }\sigma\}-1
+   \equiv m-\#\{\text{cycles of }\sigma\}\pmod 2 .
+\]
+This gives the additive sign character. Hence we are in the
+parity-invariant subcase of \cite[Case 2.13 and Section 10.1]{SII}.
+The local tuple is fixed, so reciprocity in the parity formula there
+fixes $\epsilon$ on the whole family.
+
+\paragraph{The ranks being transferred.}
+Write $\rho=\rk A(K)$ and let $r_j$ be Smith's $j$-th rank.
+There is no rational two-torsion, hence no rational two-primary
+torsion and no connecting-image correction. The exact cohomology
+sequence for multiplication by $2^j$ on $A[2^\infty]$ therefore
+identifies the finite Selmer group with the $2^j$-kernel in the
+infinite Selmer group, by the pullback definition of its local
+conditions. The Kummer sequence gives
+\[
+ 0\longrightarrow(\Q_2/\Z_2)^\rho
+ \longrightarrow \sel_{2^\infty}(A/K)
+ \longrightarrow G\longrightarrow 0.
+\]
+It splits as abstract groups by divisibility of the left term.
+For any abelian group $D$ the image of $D[2^j]$ under $2^{j-1}$
+is $(2^{j-1}D)[2]$, directly from the definition. Consequently
+\begin{equation}\label{eq:rank}
+ r_j=\rho+\dim_{\F_2}(2^{j-1}G)[2],\qquad
+ r_\infty=\lim_j r_j=\rho ,
+\end{equation}
+using finiteness from P2. In particular $r_1$ has the asserted
+Selmer parity.
+
+By \cite[Theorem 2.14]{SII}, with transition probabilities as defined
+there by random matrices, the sum of the absolute differences between
+the empirical and model masses over \emph{all} nonincreasing sequences
+is at most $\eta_H$ for a suitable $c>0$. We use this as an upstream
+arithmetic theorem. Section~\ref{sec:kernel} checks the precise
+transition convention, including a discrepancy in a printed product.
+
+\section{From one sequence to all the tests}\label{sec:columns}
+
+\begin{proof}[Proof of Theorem~\ref{th:joint}]
+For the actual sequence subtract $r_\infty$ at every coordinate and
+write $D_b=2^bG$. Then $D_b[2]=G[2]\cap 2^bG$, of dimension
+$w_b=r_{b+1}-r_\infty$. The map $2:D_b\to D_{b+1}$ is onto with
+kernel of size $2^{w_b}$. Iterating gives
+\begin{equation}\label{eq:table}
+ \#D_b[2^a]=\prod_{i=b}^{b+a-1}2^{w_i},\qquad
+ N_{a,b}=\#D_b[2^a]-\#D_b[2^{a-1}].
+\end{equation}
+The second equality uses Theorem~\ref{th:full}. The empty product
+is one, so the zero class is removed when $a=1$. Taking $b=0$ and
+$a$ beyond the exponent gives $\log_2\#G=\sum_{i\ge0}w_i$.
+
+A cyclic factor of order $2^e$ contributes one to $w_i$ exactly for
+$i<e$. Thus $w_{e-1}-w_e$ recovers its multiplicity. This proves
+that the group and hence the multiset of trajectories are determined.
+For a concrete formula, give a coordinate $z$ on such a factor the
+valuation $v(z)$ truncated at $e$, taking $v(0)=e$. Its contribution
+to $\log_2 d_b$ is $\max(0,\min(b,e)-v(z))$. Take the maximum over
+coordinates for each nonzero vector, keeping repetitions.
+
+Here is the reconstruction used in the formal proof. Let $C_i(P)$
+count $x\in D_i$ for which the trajectory satisfies an arbitrary
+predicate $P$. Define $H_i(d)_b=1$ for $b\le i$ and $H_i(d)_b=2d_b$
+otherwise. On $D_i\setminus D_{i+1}$ the trajectory of $x$ is
+$H_i$ applied to that of $2x$, since a nontrivial image of two-power
+order has its order halved on doubling. Counting the preimages of
+$P\circ H_i$ under doubling on $D_i$ and removing those on $D_{i+1}$
+therefore gives
+\[
+ C_i(P)=C_{i+1}(P)+2^{w_i} C_{i+1}(P\circ H_i)
+                      -2^{w_{i+1}} C_{i+2}(P\circ H_i).
+\]
+Once $D_i=0$, only the constant trajectory of ones remains. Subtract
+this same contribution from $C_0(P)$ to count nonzero classes.
+
+Apply these operations to a nonincreasing integer sequence, subtracting
+its eventual value. It determines a finite group by adjacent drops.
+Under the model the eventual value is $\epsilon$. For any event on the
+output, its inverse image is a single event on the input. Taking the
+supremum and using the sequence estimate proves the entire joint
+bound at once. More precisely, the two signed masses differ by a
+function of sum zero. The sum of its positive entries is half the sum
+of its absolute values. Thus we may use $\delta_H=\eta_H/2$ as a
+common upper bound, including for an event that varies with $H$.
+This use of total variation only concerns events.
+\end{proof}
+
+\begin{remark}\label{rem:layer}
+Before passing to the model the event is
+$r_{b+1}-r_\infty\ge 2h$. Replacing $r_\infty$ by $\epsilon$ on each
+actual twist would amount to a pointwise rank assertion.
+The group $2^bG$ contains a class of order $2^a$ precisely
+when some cyclic factor has $e\ge b+a$. By the plane decomposition
+there are then at least two such factors. Equivalently
+$E_{1,b+a-1}$ holds. This proves the level shift of
+Theorem~\ref{th:deep}. Every surviving width of $2h$ at $b$ forces
+the first $b+1$ widths to be at least $2h$, giving the exact lower
+floor $2h(b+1)$, attained by $(\Z/2^{b+1}\Z)^{2h}$.
+\end{remark}
+
+\section{The alternating transition}\label{sec:kernel}
+
+Let $P(n,j)$ be the nullity probability at $j$ for an alternating
+$n$-by-$n$ matrix over $\F_2$. Its diagonal is zero and the entries
+strictly above it are independent fair bits, reflected across the
+diagonal. Use the finite products
+\[
+ g_n=\prod_{i=1}^n(1-2^{-i}),\qquad
+ D_l=\prod_{i=1}^l(1-4^{-i}),\qquad
+ a_l=\prod_{i=1}^l(1-2^{1-2i}).
+\]
+In this section and below $D_l$ denotes a product, in place of the
+temporary group notation in Section~\ref{sec:columns}. The infinite
+products are positive. Indeed $g_n\ge9/32$ by retaining the first two
+factors and bounding the remaining product below by
+$1-\sum_{i\ge3}2^{-i}=3/4$, with smaller $n$ immediate.
+
+\begin{lemma}\label{lem:matrix}
+For $n=j+2l$ one has
+\begin{equation}\label{eq:transition}
+ P(n,j)=q_j\frac{g_n}{g_jD_l},\qquad
+ p(j):=\PP(R_1=j)=q_j\frac{a_\infty}{g_j}\quad(j\equiv\epsilon\bmod 2).
+\end{equation}
+The laws vanish outside their indicated supports. For all $n,k$,
+\begin{equation}\label{eq:rad}
+ \sum_{j\ge k}P(n,j)\le4q_k .
+\end{equation}
+In particular the chain reaches $\epsilon$ almost surely.
+\end{lemma}
+
+\begin{proof}
+Border a form on $\F_2^n$ by an independent uniform linear functional.
+If the old radical has dimension $j$, the functional vanishes on it
+with probability $2^{-j}$. In that case the functional belongs to
+the image of the form since both the annihilator and this image have
+dimension $n-j$. Subtract a representing vector from the new basis
+vector. This makes the latter radical and gives nullity $j+1$.
+In the other case a radical vector must have zero new coordinate
+by pairing it with the old radical. The surviving radical then has
+dimension $j-1$. These are all cases, including $j=0$.
+
+Start at the zero-dimensional form. For $n+1=j+2l$ substitute the
+claimed kernel into the two contributions from $j-1$ and $j+1$.
+After dividing by $q_jg_n/(g_jD_l)$ they are respectively
+\[
+ 1-2^{-j},\qquad 2^{-j}(1-4^{-l}).
+\]
+When $j=0$ the first term vanishes and when $l=0$ the second vanishes.
+Their sum is $1-2^{-(n+1)}$. This proves the first formula by
+induction, including the parity restriction.
+
+For $0\le k\le n$, counting independent frames and dividing by the
+number of bases gives the number of possible $k$-spaces
+\begin{equation}\label{eq:gauss}
+ B(n,k)=\prod_{i=0}^{k-1}\frac{2^n-2^i}{2^k-2^i}
+    =2^{k(n-k)}\frac{g_n}{g_kg_{n-k}}\le 4\cdot 2^{k(n-k)} .
+\end{equation}
+Requiring a fixed space in the radical imposes
+$k(n-k)+k(k-1)/2$ independent zero entries in an adapted basis.
+A basis change permutes the finite space of all forms. Hence the
+expected number of such spaces is
+$q_k g_n/(g_k g_{n-k})\le 4q_k$. Equivalently, multiplication of
+\eqref{eq:transition} by \eqref{eq:gauss} gives the exact summand identity
+\[
+ B(j,k)P(n,j)=
+ q_k\frac{g_n}{g_k g_{n-k}}P(n-k,j-k)\qquad(k\le j\le n).
+\]
+Sum over $j$ and use $B(j,k)\ge1$. For $k>n$ the tail is empty.
+
+Taking the parity limit in the first formula gives the second since
+$g_\infty=D_\infty a_\infty$. The tail bound prevents loss of mass.
+Every state $j>\epsilon$ has holding probability $q_j<1$ and there
+are only finitely many possible decreases after observing $R_1$.
+The state $\epsilon$ is absorbing, as claimed.
+\end{proof}
+
+\paragraph{Convention in the upstream theorem.}
+We follow the probabilistic definition at \cite[Case 2.13]{SII}.
+In version 2, page 9, the subsequent finite product prints the
+numerator $1-2^{-n-j+k}$ for $1\le k\le j$. At $n=j=2$ this gives
+$7/8$, while the zero matrix has probability $1/2$. In that product
+one needs $1-2^{-n+k-1}$, giving \eqref{eq:transition}. The random
+matrix definitions in \cite[Definition 1.4 and the kernel preceding
+Theorem 4.18]{SI} use actual matrices. The entrance law in
+\cite[Proposition 10.4]{SII} is unchanged. In passing to its fixed
+moments the summable majorant $4q_j2^{mj}$ works for each fixed
+$m$, by \eqref{eq:rad}. Thus the normalization used here is unambiguous.
+Our argument imports the arithmetic sequence estimate of
+\cite[Theorem 2.14]{SII} with its matrix definition.
+
+\section{First arrival at a deep level}\label{sec:cut}
+
+The $4$ in \eqref{eq:rad} is harmless two steps above $s$, but
+retaining it at every step at $s+2$ would lose the claimed rate.
+Put $v=4q_{s+4}$ and $K_s=1+1/(r-v)$. Since $s\ge2$,
+\[
+ v/r=4\cdot 2^{-(2s+5)}\le1/128,\qquad 0<v<r<q<1 .
+\]
+Write $B_b=\PP(R_{b+1}\ge s+2)$. By monotonicity of paths, survival
+at $s+4$ through $b$ transitions has probability at most $v^b$.
+The mass exactly at $s+2$ at time $b+1$ stays there with probability
+$r$. From states at least $s+4$ the probability of any contribution
+is at most one. Thus $B_{b+1}\le r B_b+v^b$. Iteration gives
+\begin{equation}\label{eq:up}
+ B_b\le r^b+\sum_{j=0}^{b-1}v^j r^{b-1-j}
+       =r^b+\frac{r^b-v^b}{r-v}\le K_s r^b .
+\end{equation}
+This includes $b=0$. In particular a first arrival at $s$ at time
+$i\ge2$ requires $R_{i-1}\ge s+2$, even if other paths can jump
+over $s$. The \emph{weighted} omitted mass obeys
+\begin{equation}\label{eq:omit}
+ 0\le T_b:=\sum_{i>b+1}q^{1-i}\PP(\tau=i)
+ \le K_s\sum_{k\ge0}q^{-b-1-k}r^{b+k}
+ =\frac{K_s}{q-r}\,t^b .
+\end{equation}
+We used $i=b+2+k$ and \eqref{eq:up} at $i-2$. Hence $C_s$ is finite
+and at least $p(s)>0$. For $R_{b+1}=s$ the path first enters $s$ at
+some $i\le b+1$ and then makes $b+1-i$ holds. Consequently
+\begin{equation}\label{eq:hit}
+ F_b=B_b+\sum_{i=1}^{b+1}q^{b+1-i}\PP(\tau=i)
+     =B_b+q^b(C_s-T_b),\qquad F_b\ge p(s)q^b .
+\end{equation}
+Set $D_s^*=K_s(1+1/(q-r))$. Equations
+\eqref{eq:up}--\eqref{eq:hit} give $|F_b-C_s q^b|\le D_s^*r^b$.
+The event is one of the coordinates of the joint law. If $\delta_H$
+denotes the whole-sequence total variation bound, then
+$|\PP_H(E_{h,b})-F_b|\le\delta_H=O(\eta_H)$, proving
+\eqref{eq:deep} with $C_s$ as a first-arrival sum.
+
+We can also determine the sign and order of the error. For $n=s+2l$
+with $l\ge1$,
+\begin{equation}\label{eq:strong}
+ \frac{P(n,s)}q
+ =\frac{\prod_{i=s+1}^n(1-2^{-i})}{D_l}
+ \ge\frac{1-2^{-s}}{1-1/4}\ge1 .
+\end{equation}
+From $s$ the probability of staying at or above $s$ is exactly $q$.
+From $s+2$ there is, in addition to the transition to $s$, a hold of
+probability $r$. Therefore
+\[
+ F_{b+1}-qF_b\ge r\,\PP(R_{b+1}=s+2)\ge p(s+2)r^{b+1}.
+\]
+The normalized sequence $F_b/q^b$ increases to $C_s$ by
+\eqref{eq:hit}. Keeping just its next increment proves
+\begin{equation}\label{eq:twoside}
+ p(s+2)t\,r^b\le C_s q^b-F_b\le D_s^*r^b .
+\end{equation}
+
+\section{The conditional group order}\label{sec:excess}
+
+For $B\subseteq\Z_{\ge0}$ write
+$M_b(B)=\PP(R_{b+1}\ge s,\ Z_b^R\in B)$.
+For every path that first hits at $i\le b+1$ and is at $s$ at
+$b+1$, the excess is precisely
+\begin{equation}\label{eq:subtract}
+ \sum_{j<i}(R_j-s)+\sum_{j>b+1}(R_j-\epsilon).
+\end{equation}
+Indeed we subtracted $s-\epsilon$ in each of the first $b+1$
+columns. The columns from $i$ through $b+1$ now contribute zero.
+After time $b+1$ the future has the law of $(U_j)_{j\ge1}$
+independently of the prescribed past. Multiplication of the
+transition probabilities of a fixed prefix, the holds and the
+future gives
+\begin{equation}\label{eq:jointcut}
+ M_b(B)=
+ q^b C_s\PP(Z_*\in B,\ \widetilde\tau\le b+1)
+       +\PP(R_{b+1}\ge s+2,\ Z_b^R\in B).
+\end{equation}
+The first term sums over disjoint hitting prefixes. Their total
+tilted mass is one by the definition of $C_s$, and the suffix is
+absorbed almost surely. Thus \eqref{eq:cutlaw} defines a probability
+law supported on even nonnegative integers.
+
+On an omitted prefix $\widetilde\tau>b+1$, each of its first $b+1$
+columns is at least $s+2$. The same holds for an original path ending
+above $s$ at time $b+1$. Both contribute at least $2(b+1)$ excess.
+This proves \eqref{eq:low} and, for every $B$, gives
+\begin{equation}\label{eq:merr}
+ |M_b(B)-q^b C_s\nu_s(B)|\le B_b+q^b T_b\le D_s^*r^b .
+\end{equation}
+Subtract the same estimate for total mass times $\nu_s(B)$ and
+divide by $F_b\ge p(s)q^b$. This gives model total variation at most
+$2D_s^*t^b/p(s)$. For the reverse bound $\nu_s(\{0\})>0$, since the
+first state can be $s$ and the first step of the independent suffix
+can go to $\epsilon$. Apply \eqref{eq:low} at this atom. Its excess
+conditional probability above the limit equals
+\[
+ \nu_s(\{0\})\,\frac{C_s q^b-F_b}{F_b}
+ \ge \nu_s(\{0\})\,\frac{p(s+2)t}{C_s}\,t^b ,
+\]
+using \eqref{eq:twoside}. This proves \eqref{eq:sharp}.
+
+For twists, put $M_b^H(B)=\PP_H(E_{h,b},\, Z_b\in B)$ and
+$F_b^H=\PP_H(E_{h,b})$. Both $|M_b^H(B)-M_b(B)|$ and
+$|F_b^H-F_b|$ are at most $\delta_H$. Whenever $F_b^H>0$,
+\[
+ \left|\frac{M_b^H(B)}{F_b^H}-\frac{M_b(B)}{F_b}\right|
+ \le\frac{\delta_H}{F_b}
+      +\frac{M_b^H(B)}{F_b^H}\frac{\delta_H}{F_b}
+ \le\frac{2\delta_H}{p(s)q^b}.
+\]
+In particular $\delta_H\le p(s)q^b/2$ guarantees nonemptiness. This
+proves \eqref{eq:cond} and transfers the low-excess identity.
+For $b\to\infty$ with $b=o(\sqrt{\log\log\log H})$ we have
+$\eta_H/r^b\to0$ by taking logarithms with $s$ fixed. The transferred
+errors are then $o(r^b)$ for the probability and $o(t^b)$ for the
+conditional law. The two lower bounds persist by the triangle
+inequality. It remains to evaluate $C_s$ and $\nu_s$.
+
+\section{A product formula on each side of the cut}\label{sec:prod}
+
+We give the finite partition calculation to specify both normalizations.
+It is closely related to the size and column calculations of
+\cite{DJ,FK}. Set $Q=1/4$, and for $0\le u<1$ put
+\[
+ A_u(d)=\prod_{i=0}^{d-1}(1-uQ^i),\qquad
+ \genfrac{[}{]}{0pt}{}{d}{j}_Q=\frac{D_d}{D_jD_{d-j}}\quad(0\le j\le d).
+\]
+Use zero outside this range for the Gaussian coefficient. Let $k$
+be a finite nonincreasing word of positive integers, extended by
+zeros. Include the empty word, whose first entry is taken as zero.
+Use the weight
+\[
+ W_u(k)=\prod_{i:\,k_i>0}
+     \frac{u^{k_i}Q^{k_i(k_i-1)}}{D_{k_i-k_{i+1}}},
+ \qquad |k|=\sum_i k_i .
+\]
+
+\begin{lemma}\label{lem:part}
+For each integer $d\ge0$,
+\[
+ Z_d(u):=\sum_{k_1\le d} W_u(k)\frac{D_d}{D_{d-k_1}}
+       =\frac{1}{A_u(d)},\qquad
+ \sum_k W_u(k)=\frac{1}{A_u(\infty)} .
+\]
+\end{lemma}
+\begin{proof}
+First prove the triangular identity
+\[
+ S_d(u)=\sum_{j=0}^d \genfrac{[}{]}{0pt}{}{d}{j}_Q
+       \frac{u^jQ^{j(j-1)}}{A_u(j)}=\frac{1}{A_u(d)} .
+\]
+The initial value is one. From the products,
+\[
+ \genfrac{[}{]}{0pt}{}{d+1}{j}_Q=\genfrac{[}{]}{0pt}{}{d}{j}_Q
+   +Q^{d+1-j}\genfrac{[}{]}{0pt}{}{d}{j-1}_Q .
+\]
+The second term with $j=i+1$ gives
+\[
+ S_{d+1}(u)=S_d(u)+\frac{uQ^d}{1-u}S_d(uQ).
+\]
+Substituting the claimed expression proves the identity, since
+$(1-u)A_{uQ}(d)=A_u(d+1)$.
+
+For the word sum $Z_0(u)=1$. For $d>0$ separate the empty word and
+then separate the first entry $j$. The remaining word starts at most
+at $j$, giving
+\[
+ Z_d(u)=\sum_{j=0}^d \genfrac{[}{]}{0pt}{}{d}{j}_Q u^j Q^{j(j-1)} Z_j(u).
+\]
+For rigor the consecutive initial copies of $d$ can first be summed
+as a geometric series of ratio $u^dQ^{d(d-1)}<1$. The remaining
+sum is finite by induction on $d$, so the recursion determines a
+unique finite value. The triangular identity supplies that value.
+For a fixed word the multiplier
+$\ind_{k_1\le d}D_d/D_{d-k_1}$ increases to one. Monotone
+convergence proves the infinite formula.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:deep} and Corollary~\ref{cor:sharp}]
+Set $k_i=(R_i-s)/2$ before the first visit to $s$. A given finite
+prefix that hits has a unique such word, of length $L=\tau-1$.
+Conversely append $s$ to the states $s+2k_i$. Its probability
+times $q^{-L}$ is
+\[
+ p(s)\prod_{i=1}^L
+   \frac{q_{s+2k_i}/q_s}{D_{k_i-k_{i+1}}}=p(s)W_{t_s}(k).
+\]
+Indeed all the $g$-factors in \eqref{eq:transition} telescope,
+$k_{L+1}=0$, and $q_{s+2j}/q_s=t_s^jQ^{j(j-1)}$. This also works
+for the empty prefix before the hit. Lemma~\ref{lem:part} gives
+\[
+ C_s=p(s)/A_{t_s}(\infty)=q_s a_s/g_s ,
+\]
+as claimed. For the suffix, form the word $j_i=(U_i-\epsilon)/2$
+for $i\ge1$ up to the last positive part. Its first part is at most
+$h$. Including the final transition to $\epsilon$, its probability is
+\[
+ \frac{g_s}{g_\epsilon D_{h-j_1}}W_{t_\epsilon}(j)
+    =A_{t_\epsilon}(h)\frac{D_h}{D_{h-j_1}}W_{t_\epsilon}(j).
+\]
+This includes a direct jump to $\epsilon$ on the first step.
+The two word sizes sum to $Z_*/2$. For $0\le z\le1$ multiplying a
+weight by $z^{|k|}$ replaces $u$ by $uz$. By independence the
+probability generating function of $Z_*/2$ is therefore
+\begin{equation}\label{eq:pgf}
+ \frac{A_{t_s}(\infty)}{A_{zt_s}(\infty)}
+ \frac{A_{t_\epsilon}(h)}{A_{zt_\epsilon}(h)} .
+\end{equation}
+Each factor $(1-v)/(1-zv)$ is the generating function of $\geom(v)$.
+The sum of the probabilities of nonzero summands is finite. Thus
+almost surely only finitely many are nonzero, and bounded convergence
+gives the same generating function for \eqref{eq:geom}. Uniqueness
+of power series proves the law.
+\end{proof}
+
+\section{The second probability term and the conditional shape}\label{sec:sharp}
+
+We first isolate the next holding probability. Write $F_b(j)$ for
+the tail at $j$ of the same parity, so $F_b(s)=F_b$.
+In the difference $F_{b+1}-qF_b$ the contribution from $s$
+vanishes and the coefficient at $s+2$ is $\alpha_s$. For every
+state above $s+2$ the coefficient is in $[0,1]$ by \eqref{eq:strong}.
+In particular $r\le\alpha_s\le1$, proving $\Lambda_s>0$.
+Using \eqref{eq:omit}--\eqref{eq:hit} one level higher gives
+\begin{align*}
+ 0&\le C_{s+2}r^b-\PP(R_{b+1}=s+2)
+        \le \frac{K_{s+2}}{r-u}u^b,\\
+ \big|F_{b+1}-qF_b-\alpha_s C_{s+2}r^b\big|
+   &\le \frac{K_{s+2}}{r-u}u^b+F_b(s+4)
+    \le D_{s+2}^* u^b .
+\end{align*}
+For the last step use \eqref{eq:up} at $s+2$. Put
+$J_b=C_s q^b-F_b-\Lambda_s r^b$. Then
+$|qJ_b-J_{b+1}|\le D_{s+2}^*u^b$ and $J_b/q^b\to0$ by
+\eqref{eq:twoside}. Divide by $q^{b+1}$, sum from $b$ to infinity
+and multiply by $q^b$ to obtain
+\begin{equation}\label{eq:next}
+ |J_b|\le\frac{D_{s+2}^*}{q-u}u^b .
+\end{equation}
+The error for transfer to twists is at most $\delta_H$.
+This proves \eqref{eq:second}. For example $\Lambda_2=127/46080$
+and $\Lambda_3=3577/11796480$.
+
+\begin{lemma}[Domination before conditioning]\label{lem:dom}
+Write $\Pi_b^R$ for the model profile. For every event $B$ on profiles,
+\[
+ \PP(R_L\ge s,\ \Pi_b^R\in B)\le C_s q^b\mu_s(B).
+\]
+There is equality if $B$ requires at most $b$ positive entries of
+the top sequence $T$. The same domination holds for the excess with
+target $\nu_s$.
+\end{lemma}
+
+\begin{proof}
+Use one-based indexing in the words of Section~\ref{sec:prod}.
+Write $w_i'=(R_i-\epsilon)/2$. The resulting word $w'$ has
+probability $A_{t_\epsilon}(\infty) W_{t_\epsilon}(w')$ by
+\eqref{eq:transition}, including the transition to absorption.
+Split at the last part strictly greater than $h$ and put
+\[
+ w'=(h+p_1,\ldots,h+p_m)\,\Vert\,z,\qquad z_1\le h ,
+\]
+where $\Vert$ denotes concatenation and $z_1=0$ if $z$ is empty.
+On $w'_L\ge h$ the half-width words for $(T,V)$ are $p$ and
+$v=(\min(h,w'_{L+j}))_{j\ge1}$ with trailing zeros omitted.
+This map is injective by the reconstruction formula after
+Theorem~\ref{th:profile}. The comparison mass for a pair is
+\begin{equation}\label{eq:pair}
+ C_s q^b
+ A_{t_s}(\infty)W_{t_s}(p)
+ A_{t_\epsilon}(h)\frac{D_h}{D_{h-v_1}}W_{t_\epsilon}(v).
+\end{equation}
+
+When $m<L$, the original word consists of the raised prefix,
+then $L-m$ copies of $h$, then $v$. All pairs in the support
+with $m<L$ occur. This is the first-hit case of \eqref{eq:jointcut}
+before summing over words. Its mass is exactly \eqref{eq:pair}.
+
+When $m\ge L$, the word $v$ consists of $m-L$ copies of $h$ followed
+by $z$. Set $l=p_m$ and $a=h-z_1$. The ratio of the original mass to
+\eqref{eq:pair} is
+\begin{equation}\label{eq:corner}
+ \frac{D_lD_a}{D_{l+a}}\le1 .
+\end{equation}
+To check this, the raised prefix contributes $q^m$ times the
+numerator weights of $p$, since
+$q_{\epsilon+2(h+j)}=q_s t_s^jQ^{j(j-1)}$.
+On the comparison side
+\[
+ C_s A_{t_s}(\infty) A_{t_\epsilon}(h)D_h
+       = q A_{t_\epsilon}(\infty)
+\]
+by \eqref{eq:transition} and the product formulas. The $m-L$ extra
+copies give $q^{m-L}$, so the total power is $q^{b+1+m-L}=q^m$.
+In the original denominator the drop into $z$ gives $D_{l+a}$.
+In the pair the last drop of $p$ gives $D_l$ and the drop from $h$
+to $z_1$ gives $D_a$, via the initial factor if $m=L$. All other
+factors agree. Finally $D_{l+a}/D_l\ge D_a$ by comparing the factors
+in order. Summing proves the lemma, since the excess is a function
+of the profile.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:profile}]
+Let $\lambda$ be either $\mu_s$ or $\nu_s$, and let $\lambda_b$ be
+the corresponding conditional model law. Put
+\[
+ d_b^*=\frac{C_s q^b-F_b}{C_s q^b}\in(0,1).
+\]
+By Lemma~\ref{lem:dom}, $\lambda-(1-d_b^*)\lambda_b$ is a
+nonnegative measure of mass $d_b^*$. This implies
+$\dtv(\lambda_b,\lambda)\le d_b^*$. For profiles take $B_b^*$
+to be $m\le b$, and for the excess take $Z<2L$. In both cases
+$\lambda(B_b^*)\to1$, and the equality in the lemma or
+\eqref{eq:low} gives
+\[
+ \dtv(\lambda_b,\lambda)
+     \ge \lambda_b(B_b^*)-\lambda(B_b^*)
+     =\frac{d_b^*}{1-d_b^*}\lambda(B_b^*).
+\]
+The two bounds and \eqref{eq:next} give \eqref{eq:tvlead} in the model.
+The division estimate of Section~\ref{sec:excess} works for any
+profile event and changes either distance by at most
+$2\delta_H/(p(s)q^b)=o(t^b)$ in the stated window.
+\end{proof}
+
+\section{When the required width grows}\label{sec:wide}
+
+We prove Theorem~\ref{th:wide} with uniform estimates. Two elementary
+product bounds used below are
+\begin{equation}\label{eq:productbounds}
+ 1-2^{-s}\le\frac{g_\infty}{g_s}\le1-2^{-s}+4^{-s},\qquad
+ 1-\frac{v}{1-Q}\le A_v(\infty)\le1-\frac{v}{1-Q}+v^2
+ \quad(0\le v\le1/2).
+\end{equation}
+For a summable sequence $u_i\in[0,1]$ with sum $S$, the product
+lies between $1-S$ and $1-S+\sum_{i<j}u_i u_j$. This follows by
+summing the successive product losses $u_j\prod_{i<j}(1-u_i)$,
+first using the upper bound one on each preceding product, then
+the lower bound $1-\sum_{i<j}u_i$. The pair sum is at most $S^2/2$.
+Taking the factors $2^{-i}$ for $i>s$ and $vQ^i$ for $i\ge0$
+proves \eqref{eq:productbounds}.
+
+By \eqref{eq:hit} and \eqref{eq:twoside},
+\begin{equation}\label{eq:widthbracket}
+ \frac{g_\infty}{g_s}=\frac{D_\infty p(s)}q
+ \le\frac{D_\infty F_b}{q^L}\le\frac{D_\infty C_s}q
+ =\frac{g_\infty/g_s}{A_{t_s}(\infty)} .
+\end{equation}
+Here $t_s=4^{-s}/2$ and $s\ge2$, so
+$1/A_{t_s}(\infty)\le1+4^{-s}$ by \eqref{eq:productbounds}.
+This proves \eqref{eq:wideprob}, with model error bounded by
+$2\cdot4^{-s}$ and transfer error at most $\delta_H/q^L$.
+
+\begin{proposition}\label{prop:res}
+Write $a=A_{t_\epsilon}(\infty)$, $a_h=A_{t_\epsilon}(h)$ and
+$\beta=p(s)q^b/F_b$. In the model the joint distance in
+\eqref{eq:triples} is exactly
+\begin{equation}\label{eq:renewal}
+ \Delta=1-a-\beta(1-a_h).
+\end{equation}
+For either of the two individual distances, the value is between
+$\Delta-(1-\beta)$ and $\Delta$.
+\end{proposition}
+
+\begin{proof}
+On the event $R_L\ge s$ one has
+\[
+ Z_b^R-\log_2\#(2^L D_R)=\sum_{i=1}^L(R_i-s)\ge0.
+\]
+Equality means that the first $L$ states all equal $s$. Its
+conditional probability is $\beta$. After these states the
+remaining half-width word $v$ has the suffix law in
+Section~\ref{sec:prod}. In contrast, the unconditioned reference
+group has word mass $a W_{t_\epsilon}(v)$. The words describe
+isomorphism types bijectively on their support, by adjacent drops.
+
+For any nonempty word with first part $j\le h$, the ratio of the
+conditional mass on the equality event to the reference mass is
+\[
+ \frac{\beta}{A_{t_{\epsilon+h}}(\infty)}
+                 \frac{D_h}{D_{h-j}}
+ \le \frac{1-Q^h}{1-\tfrac43t_\epsilon Q^h}\le 1,
+\]
+by \eqref{eq:productbounds} and $t_{\epsilon+h}=t_\epsilon Q^h$.
+The conditional mass on equality is zero for $j>h$. At the empty
+word, \eqref{eq:widthbracket} gives
+\[
+ \beta a_h\ge A_{t_s}(\infty)a_h
+        \ge A_{t_{\epsilon+h}}(\infty)a_h=a.
+\]
+Here $s=\epsilon+2h$ and $A_{t_j}(\infty)$ increases with $j$.
+Off the equality event the reference law has no mass. Thus all
+deficits occur on equality with nontrivial remaining group, which
+has reference probability $1-a$ and conditional probability
+$\beta(1-a_h)$. This proves \eqref{eq:renewal}. Projection cannot
+increase the distance. The probability of zero excess, or that of
+a trivial residual group, is at least $\beta a_h$, giving the
+lower bound $\beta a_h-a=\Delta-(1-\beta)$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:wide}]
+We have $0\le1-\beta\le1-A_{t_s}(\infty)\le Q^{2h}$.
+Put $y=Q^h$ and $v=t_\epsilon y$. Since $a=a_h A_v(\infty)$,
+\[
+ 0\le a_h-a\le y,\qquad
+ \left|a_h-a-\kappa_\epsilon y\right|\le y^2 .
+\]
+Indeed \eqref{eq:productbounds} sandwiches $a_h-a$ between
+$a_h(v/(1-Q)-v^2)$ and $a_hv/(1-Q)$. Replacing $a_h$ by $a$
+in the linear term costs at most $y^2$, with a nonnegative
+difference. Substitution in \eqref{eq:renewal} bounds the error
+in the joint comparison by $2y^2$, and in either projection by $3y^2$.
+
+The unconditioned reference costs at most $\delta_H$ to transfer.
+The conditional law costs at most $2\delta_H/F_b$, by the same
+division argument as before. Since $p(s)\ge q/4$ by
+\eqref{eq:transition}, the additional error is at most
+$9\delta_H/q^L$ in every comparison. Finally
+$q^L Q^h=2^{-Ls(s-1)/2-2h}\ge2^{-Ls^2}$.
+In the growing-width window $\eta_H/(q^LQ^h)\to0$. This ensures
+positive conditioning probability and proves both asymptotics,
+as $2^{-s}=2^{-\epsilon}Q^h$.
+\end{proof}
+
+\section{Depth and order in examples}
+
+Consider the three abstract groups in the first column below, writing
+$C_m=\Z/m\Z$. Each block ends at its last possible survival level
+for order two. The entries after the width give counts of classes,
+including their multiplicities as torsors.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{llrrrrr}
+\hline
+Group & $b$ & $w_b$ & $N_{1,b}$ & $N_{2,b}$ & $N_{3,b}$ & $N_{4,b}$\\
+\hline
+$C_4^2$ &0 &2&3&12&0&0\\
+ &1 &2&3&0&0&0\\
+$C_8^2$ &0 &2&3&12&48&0\\
+ &1 &2&3&12&0&0\\
+ &2 &2&3&0&0&0\\
+$C_4^2\oplus C_{16}^2$ &0 &4&15&240&768&3072\\
+ &1 &4&15&48&192&0\\
+ &2 &2&3&12&0&0\\
+ &3 &2&3&0&0&0\\
+\hline
+\end{tabular}
+\end{center}
+For instance the class $(4,0)$ in $C_8^2$ has trajectory
+$(1,1,1,2,2,\ldots)$ and first fails at $b=3$. In the mixed group
+there are four independent order-two classes at level one and only
+two at level two. For $h=2,b=1$ its excess is $12-4\cdot2=4$.
+For $h=1,b=3$ its excess is again $12-2\cdot4=4$.
+
+The minimum possible group order on $E_{h,b}$ forces the group to be
+$C_{2^{b+1}}^{\,2h}$. Indeed equality in the floor argument forces
+the first $b+1$ widths to equal $2h$ and every later width to vanish.
+In the model this means $b+1$ columns at $s$ followed immediately by
+$\epsilon$. Hence on twists, uniformly in $b$,
+\[
+ \PP_H(G\simeq C_{2^{b+1}}^{\,2h})
+       =p(s)q^b P(s,\epsilon)+O(\eta_H).
+\]
+For fixed $b$ this has positive limiting probability. Thus arbitrarily
+deep first failures occur within the fixed family, even with this
+specified group shape. For growing $b$ in the stated window the
+conditional probability of this shape tends to the positive number
+$p(s)P(s,\epsilon)/C_s$.
+
+
+\clearpage
+\subsection*{How many more levels are passed?}
+
+On $E_{h,b}$ let $T$ be the largest $k\ge0$ for which $E_{h,b+k}$
+holds. It is finite since $G$ is finite. A choice of $2h$ independent
+survivors at the last such level also works at every earlier one. In
+the model write $T^R$ for the same statistic, replacing the threshold
+event by $R_L\ge s$ and using the corresponding shifted thresholds.
+
+\begin{corollary}\label{cor:wait}
+For every $b\ge0$ one has the exact model distance
+\[
+ \dtv\big(\law(T^R\mid R_L\ge s),\geom(q)\big)
+   =\PP(T^R\ge1\mid R_L\ge s)-q
+   =\frac{F_{b+1}-qF_b}{F_b}.
+\]
+For fixed $h$ in the growing-depth window,
+\[
+ \dtv\big(\law_H(T\mid E_{h,b}),\geom(q)\big)
+       \sim (q-r)\frac{\Lambda_s}{C_s}\,t^b .
+\]
+\end{corollary}
+
+\begin{proof}
+For any $k\ge1$, condition on a state at least $s$ at time $L$.
+The next state is exactly $s$ with probability at least $q$ by
+\eqref{eq:strong} and the holding probability. The chain can then
+hold there for $k-1$ further transitions and drop below $s$.
+Thus
+\[
+ \PP(T^R=k\mid R_L\ge s)=\frac{F_{b+k}-F_{b+k+1}}{F_b}
+                     \ge q^k(1-q)\qquad(k\ge1).
+\]
+Only the atom at zero can have a deficit, giving the identity.
+The two-term estimate \eqref{eq:next} gives
+$F_{b+1}-qF_b=(q-r)\Lambda_s r^b+O_s(u^b)$.
+For the transfer take the inverse image of any event on $T$ in the
+whole sequence and use the conditional comparison with error
+at most $2\delta_H/F_b$. This is $o(t^b)$ in the stated window.
+\end{proof}
+
+For any fixed period $2^a$ with $a\ge1$, the event $N_{a,b}>0$ is
+$E_{1,b+a-1}$. Conditional on its occurrence, the number of additional
+levels with a survivor of that period therefore has the same
+conclusion with $h=1$ and $b$ replaced by $b+a-1$.
+
+\paragraph{One fixed Jacobian.}
+Take $K=\Q$ and $f(x)=x^5-x+1$, as in \cite[Section 5, Example 1]{SZ}.
+Here is an elementary check of the Galois hypothesis. Modulo three,
+$x^9-x$ reduces modulo $f$ to $-x^4-1$, and the remainder of $f$
+modulo $x^4+1$ is $x+1$. Since $(-1)^4+1\ne0$ modulo three, $f$
+has no factor of degree one or two, so it is irreducible there.
+Modulo two the factorization is
+$(x^2+x+1)(x^3+x^2+1)$, with both factors irreducible.
+The Frobenius cycle types are therefore $(5)$ and $(2,3)$.
+Cubing the latter gives a transposition. Its conjugates by the
+five-cycle are the edges of a connected graph on the five letters
+and hence generate $S_5$.
+
+Enlarge $S$ as in Section~\ref{sec:smith} and use the trivial local
+tuple. In this single family, conditional on P2, there are twists
+with first failure at every prescribed positive level for a class
+of order two. For $h=1$ the leading term and the first correction to
+the frequency of survival through $b$ are
+\[
+ \begin{cases}
+  \dfrac7{12}\,2^{-b}-\dfrac{127}{46080}\,2^{-6b},&
+       \epsilon=0,\\[5pt]
+  \dfrac{31}{192}\,2^{-3b}-\dfrac{3577}{11796480}\,2^{-10b},&
+       \epsilon=1 .
+ \end{cases}
+\]
+The error in either row is $O(q_{\epsilon+6}^b+\eta_H)$. The row
+is determined by the initial Selmer parity of the chosen family.
+For instance, given an order-two survivor at a growing level $b$,
+the probability that some order-two class passes the next level
+tends to $1/2$ in the even branch and $1/8$ in the odd branch.
+
+\clearpage
+\section{Verification boundary}\label{sec:guide}
+
+The accompanying Lean 4.24.0 development proves implications from
+arithmetic interfaces. In particular it does not construct the
+Jacobian, compute its Selmer groups or prove the finiteness theorem
+of \cite{P2}. In the namespace \mcode{Levels},
+\mcode{Article.Inputs} requires the genus bound, data for each
+matching character and the absolute error sum on nonincreasing
+rank sequences. The arithmetic verification that these inputs
+apply to the stated family is in the text.
+
+For a marked torsor the maps include geometric Kummer data, the
+global and local Picard maps with the stated exactness, a rational
+local representative for the generator of the Néron--Severi group,
+and compatibility of evaluation with a perfect alternating pairing.
+The reduction of \cite[Theorem 4]{Cr} is an explicit input. The
+short interface \mcode{Site.Inputs} also accepts the prescribed
+value from \cite[Proposition 30.3]{P2}. The article interface uses
+\mcode{Site.Foundations} instead. It deduces that value from the
+dual planes, exactness and the invariant sum on the direct sum of
+the local Brauer groups. The section of this sum uses one finite
+place. The Kummer quotient and divisible kernel in
+Section~\ref{sec:smith} are supplied separately.
+
+\begin{center}
+\begingroup\small
+\renewcommand{\arraystretch}{1.19}
+\begin{tabular}{@{}p{.35\linewidth}@{\hspace{.025\linewidth}}p{.62\linewidth}@{}}
+\hline
+Paper statement & Selected Lean declarations in \mcode{Levels}\\ \hline
+Lemma~\ref{lem:rank}, \eqref{eq:vanish} &
+ \mcode{Roots.invariant_zero}, \mcode{Geometry.Exact.vanishing}\\
+Lemmas~\ref{lem:lift} and \ref{lem:order} &
+ \mcode{Site.Picard.lift}, \mcode{eval_annihilator}\\
+Planes and realization &
+ \mcode{decompose}, \mcode{Hyperbolic.prescribe},\newline
+ \mcode{Site.Foundations.realizes}\\
+Theorem~\ref{th:full} &
+ \mcode{Article.detection}, \mcode{Article.trajectory_image},\newline
+ \mcode{Site.first_failure}\\
+Permutation module, \eqref{eq:rank} &
+ \mcode{Roots.fixed_sign}, \mcode{Roots.universal_zero},\newline
+ \mcode{Kummer.Exact.rank}, \mcode{Kummer.Exact.rank_infty}\\
+Table and multiset &
+ \mcode{Article.period_table}, \mcode{count_traces},\newline
+ \mcode{Primary.reconstruct}, \mcode{Twist.Good.observe_eq}\\
+Lemma~\ref{lem:matrix} &
+ \mcode{Mat.kernel}, \mcode{Mat.grass_moment},\newline
+ \mcode{Mat.radical_bound}, \mcode{Mat.entry_limit}\\
+Theorem~\ref{th:joint} &
+ \mcode{Path.chain_limit}, \mcode{Batch.Pointwise.events}, \mcode{Article.joint}\\
+Theorem~\ref{th:deep} &
+ \mcode{Path.first_hit}, \mcode{Path.missed_bound},\newline
+ \mcode{Family.uniform}, \mcode{Article.orders}, \mcode{period_shift}\\
+Corollary~\ref{cor:sharp} &
+ \mcode{Path.low}, \mcode{Mat.partition_identity}, \mcode{Digits.geometric_sum}\\
+Theorem~\ref{th:profile} &
+ \mcode{Path.both_dominated}, \mcode{Path.two_terms},\newline
+ \mcode{Article.rare}, \mcode{Article.sharp}, \mcode{Family.uniform_report}\\
+Theorem~\ref{th:wide} &
+ \mcode{Article.residual_group}, \mcode{Path.renewal_exact},\newline
+ \mcode{Batch.residual_estimate}, \mcode{Article.wide}\\
+Corollary~\ref{cor:wait} &
+ \mcode{Batch.delay_event}, \mcode{Path.run_exact}, \mcode{Article.remaining}\\
+Minimum and examples &
+ \mcode{minimum_shape}, \mcode{Family.prescribed}, \mcode{Family.shape_limit}\\
+\hline
+\end{tabular}
+\endgroup
+\end{center}
+
+In \mcode{Conventions.lean} a trace starts at index zero, so position
+$i$ represents $R_{i+1}$. Entry $(i,b)$ of the report counts period
+$2^{i+1}$. A positive part $j$ of a word is stored as $j-1$.
+In the residual comparison isomorphism classes are encoded by their
+width sequences, with equivalence proved by \mcode{iso_criterion}.
+The verification driver checks the named proofs, then replays the
+project declarations in a fresh kernel environment.
+
+\clearpage
+\begingroup
+\small
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hx}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{BM} A. Bartel and A. Morgan,
+\emph{Hasse principle in twist families and distributions of
+$2$-Selmer groups}, \arx{2508.14026v2}.
+\bibitem{BM2} A. Bartel and A. Morgan, with an appendix by S. Frengley,
+\emph{On $2$-Selmer distributions for abelian varieties with extra
+endomorphisms}, \arx{2612.02246v1}.
+\bibitem{Cr} B. Creutz,
+\emph{There are no transcendental Brauer--Manin obstructions on
+abelian varieties}, \arx{1711.01541v3}.
+\bibitem{CV} B. Creutz and B. Viray, with an appendix by A. N. Skorobogatov,
+\emph{Degree and the Brauer--Manin obstruction}, \arx{1703.02187v3}.
+\bibitem{DJ} C. Delaunay and F. Jouhet,
+\emph{The Cohen--Lenstra heuristics, moments and $p^j$-ranks of some
+groups}, \arx{1303.7337v1}.
+\bibitem{FK} J. Fulman and N. Kaplan,
+\emph{Random partitions and Cohen--Lenstra heuristics}, \arx{1803.03722v2}.
+\bibitem{Manin} Yu. I. Manin,
+\href{https://www.mathunion.org/fileadmin/ICM/Proceedings/ICM1970.1/ICM1970.1.ocr.pdf\#page=443}{\emph{Le groupe de Brauer--Grothendieck en g\'eom\'etrie diophantienne}},
+Actes du Congr\`es International des Math\'ematiciens (Nice, 1970),
+tome 1, Gauthier-Villars, Paris, 1971, 401--411.
+\bibitem{P2} OpenAI,
+\emph{Finiteness of Tate--Shafarevich groups of abelian varieties over number fields},
+preprint, 19 December 2026.
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/build/main.tex\#L176-L179}{Theorem 1.1}
+and \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/build/main.tex\#L50649-L50743}{Proposition 30.3 and Example 30.4}.
+Revision \texttt{25d68c071b4859f800ddbe07a3d51f37830104d2},
+source blob \texttt{3b3f90d44fd6e929c9b0eba93b8d7a18e15f6c52}.
+\bibitem{Pham} M. K. Pham,
+\emph{Decidability of rational points on abelian torsors and Kummer
+surfaces, and terminating algorithms for Mordell--Weil and
+Tate--Shafarevich groups}, \hx{2612.04924v1}.
+\bibitem{PS} B. Poonen and M. Stoll,
+\emph{The Cassels--Tate pairing on polarized abelian varieties},
+Ann. of Math. (2) \textbf{150} (1999), 1109--1149,
+\arx{math/9911267v1}.
+\bibitem{SZ} A. N. Skorobogatov and Yu. G. Zarhin,
+\emph{Kummer varieties and their Brauer groups}, \arx{1612.05993v3}.
+\bibitem{SI} A. Smith,
+\emph{The distribution of $\ell^\infty$-Selmer groups in degree $\ell$
+twist families I}, \arx{2207.05674v2}.
+\bibitem{SII} A. Smith,
+\emph{The distribution of $\ell^\infty$-Selmer groups in degree $\ell$
+twist families II}, \arx{2207.05143v2}.
+\bibitem{Tong} M. Tong,
+\emph{Universal relations among Cassels--Tate pairings of simultaneous
+quadratic twists}, \hx{2612.04853v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
